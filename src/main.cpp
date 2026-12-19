@@ -5,52 +5,96 @@
 #include <cstdint>
 #include <cstdio>
 #include <cstdlib>
-#include <optional>
 #include <string>
 #include <string_view>
 #include <utility>
+#include <vector>
 
 namespace {
 
 constexpr std::uint16_t kDefaultPort = 6379;
-constexpr char kPong[] = "+PONG\r\n";
+constexpr std::string_view kPong = "+PONG\r\n";
 
-std::optional<std::size_t> parse_size(std::string_view text) {
-    std::size_t value = 0;
+bool parse_size(std::string_view text, std::size_t& value) noexcept {
     const auto [end, error] =
         std::from_chars(text.data(), text.data() + text.size(), value);
-    if (error != std::errc{} || end != text.data() + text.size()) {
-        return std::nullopt;
-    }
-    return value;
+    return error == std::errc{} && end == text.data() + text.size();
 }
 
-// Returns the length of the first complete Redis request in `data`, or 0 when
-// more bytes are needed (or the data is malformed). Handles RESP arrays of
-// bulk strings (what redis-cli and the test client send) and inline commands.
-// This makes pipelined requests work: several commands may arrive in a single
-// recv(), and each one must get its own reply.
-std::size_t complete_request_size(std::string_view data) {
+bool ascii_iequals(std::string_view lhs, std::string_view rhs) noexcept {
+    if (lhs.size() != rhs.size()) {
+        return false;
+    }
+    for (std::size_t i = 0; i < lhs.size(); ++i) {
+        char a = lhs[i];
+        char b = rhs[i];
+        if (a >= 'A' && a <= 'Z') {
+            a = static_cast<char>(a - 'A' + 'a');
+        }
+        if (b >= 'A' && b <= 'Z') {
+            b = static_cast<char>(b - 'A' + 'a');
+        }
+        if (a != b) {
+            return false;
+        }
+    }
+    return true;
+}
+
+std::size_t parse_inline_request(std::string_view data,
+                                 std::vector<std::string_view>& args) {
+    const auto newline = data.find('\n');
+    if (newline == std::string_view::npos) {
+        return 0;
+    }
+
+    std::string_view line = data.substr(0, newline);
+    if (!line.empty() && line.back() == '\r') {
+        line.remove_suffix(1);
+    }
+
+    std::size_t pos = 0;
+    while (pos < line.size()) {
+        while (pos < line.size() && (line[pos] == ' ' || line[pos] == '\t')) {
+            ++pos;
+        }
+        const std::size_t start = pos;
+        while (pos < line.size() && line[pos] != ' ' && line[pos] != '\t') {
+            ++pos;
+        }
+        if (pos > start) {
+            args.emplace_back(line.substr(start, pos - start));
+        }
+    }
+    return newline + 1;
+}
+
+// Parses the first complete Redis request in `data` into `args` (views into
+// `data`). Returns the number of bytes consumed, or 0 when the request is
+// incomplete. Handles RESP arrays of bulk strings (what redis-cli and the test
+// client send) as well as inline commands.
+std::size_t parse_request(std::string_view data,
+                          std::vector<std::string_view>& args) {
+    args.clear();
     if (data.empty()) {
         return 0;
     }
 
     if (data.front() != '*') {
-        const auto newline = data.find('\n');
-        return newline == std::string_view::npos ? 0 : newline + 1;
+        return parse_inline_request(data, args);
     }
 
     const auto header_end = data.find("\r\n");
     if (header_end == std::string_view::npos) {
         return 0;
     }
-    const auto count = parse_size(data.substr(1, header_end - 1));
-    if (!count) {
+    std::size_t count = 0;
+    if (!parse_size(data.substr(1, header_end - 1), count)) {
         return 0;
     }
 
     std::size_t pos = header_end + 2;
-    for (std::size_t i = 0; i < *count; ++i) {
+    for (std::size_t i = 0; i < count; ++i) {
         if (pos >= data.size() || data[pos] != '$') {
             return 0;
         }
@@ -58,22 +102,64 @@ std::size_t complete_request_size(std::string_view data) {
         if (length_end == std::string_view::npos) {
             return 0;
         }
-        const auto length =
-            parse_size(data.substr(pos + 1, length_end - pos - 1));
-        if (!length) {
+        std::size_t length = 0;
+        if (!parse_size(data.substr(pos + 1, length_end - pos - 1), length)) {
             return 0;
         }
         pos = length_end + 2;
-        if (*length > data.size() - pos) {
+        if (length > data.size() - pos) {
             return 0;
         }
-        if (data.size() - pos - *length < 2 ||
-            data.compare(pos + *length, 2, "\r\n") != 0) {
+        if (data.size() - pos - length < 2 ||
+            data.compare(pos + length, 2, "\r\n") != 0) {
             return 0;
         }
-        pos += *length + 2;
+        args.emplace_back(data.data() + pos, length);
+        pos += length + 2;
     }
     return pos;
+}
+
+void append_bulk_string(std::string& out, std::string_view value) {
+    char header[32];
+    header[0] = '$';
+    const auto [end, error] =
+        std::to_chars(header + 1, header + sizeof(header), value.size());
+    (void)error;
+    out.append(header, static_cast<std::size_t>(end - header));
+    out.append("\r\n");
+    out.append(value);
+    out.append("\r\n");
+}
+
+void handle_command(const std::vector<std::string_view>& args,
+                    std::string& response) {
+    if (args.empty()) {
+        return;
+    }
+
+    const std::string_view command = args[0];
+    if (ascii_iequals(command, "PING")) {
+        if (args.size() == 1) {
+            response.append(kPong);
+        } else if (args.size() == 2) {
+            append_bulk_string(response, args[1]);
+        } else {
+            response.append("-ERR wrong number of arguments for 'ping' command\r\n");
+        }
+        return;
+    }
+
+    if (ascii_iequals(command, "ECHO")) {
+        if (args.size() != 2) {
+            response.append("-ERR wrong number of arguments for 'echo' command\r\n");
+            return;
+        }
+        append_bulk_string(response, args[1]);
+        return;
+    }
+
+    response.append("-ERR unknown command\r\n");
 }
 
 // Serve one client connection. Each connection runs as its own coronet
@@ -82,6 +168,10 @@ std::size_t complete_request_size(std::string_view data) {
 coronet::task<> serve_client(coronet::tcp_socket sock) {
     char buffer[1024];
     std::string pending;
+    pending.reserve(4096);
+    std::string response;
+    std::vector<std::string_view> args;
+    args.reserve(8);
 
     while (true) {
         const int received = co_await sock.recv(buffer);
@@ -90,18 +180,16 @@ coronet::task<> serve_client(coronet::tcp_socket sock) {
         }
         pending.append(buffer, static_cast<std::size_t>(received));
 
-        // The current CodeCrafters stage only sends PING, so reply with PONG
-        // for every complete request (the same behaviour as the starter).
-        std::string response;
+        response.clear();
         std::size_t consumed = 0;
         while (true) {
             const std::size_t request_size =
-                complete_request_size(std::string_view{pending}.substr(consumed));
+                parse_request(std::string_view{pending}.substr(consumed), args);
             if (request_size == 0) {
                 break;
             }
             consumed += request_size;
-            response.append(kPong, sizeof(kPong) - 1);
+            handle_command(args, response);
         }
         if (consumed > 0) {
             pending.erase(0, consumed);
