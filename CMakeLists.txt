@@ -4,6 +4,9 @@ project(redis-starter-cpp LANGUAGES CXX)
 
 # CodeCrafters' cpp-23 buildpack builds with CMAKE_BUILD_TYPE=Release by default
 # (see .codecrafters/compile.sh). Keep a sensible default for local builds too.
+# Both .codecrafters/compile.sh and your_program.sh go through scripts/build.sh,
+# which reuses the cached coronet build when third_party/coronet build inputs
+# (include/, src/, cmake/, CMakeLists.txt) are unchanged.
 if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
     set(CMAKE_BUILD_TYPE Release CACHE STRING "Build type" FORCE)
 endif()

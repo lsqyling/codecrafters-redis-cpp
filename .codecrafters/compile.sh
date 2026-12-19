@@ -8,5 +8,5 @@
 
 set -e # Exit on failure
 
-cmake -B build -S . -DCMAKE_BUILD_TYPE=Release
-cmake --build ./build --parallel
+repo_root=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
+sh "$repo_root/scripts/build.sh"

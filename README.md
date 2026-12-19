@@ -53,9 +53,8 @@ missing CMake falls back to `FetchContent` from GitHub at the same pinned
 commit.
 
 ```sh
-# Same commands used by .codecrafters/compile.sh and ./your_program.sh
-cmake -B build -S . -DCMAKE_BUILD_TYPE=Release
-cmake --build ./build --parallel
+# Same build entry point used by .codecrafters/compile.sh and ./your_program.sh
+sh scripts/build.sh
 ```
 
 To develop against a different coronet checkout:
@@ -63,3 +62,15 @@ To develop against a different coronet checkout:
 ```sh
 cmake -B build -S . -DCORONET_SOURCE_DIR=/path/to/coronet
 ```
+
+`scripts/build.sh` caches a content hash of `third_party/coronet` in `build/`.
+On CodeCrafters the cached build directory survives submissions, but source
+files arrive with fresh mtimes; when the hash is unchanged the script refreshes
+the cached coronet timestamps so only the project's own code is recompiled.
+
+The CodeCrafters test-runner image is only rebuilt when the files listed in
+its `CODECRAFTERS_DEPENDENCY_FILE_PATHS` change (`CMakeLists.txt`,
+`vcpkg.json`, `vcpkg-configuration.json`). If you update the vendored coronet
+sources, make a trivial edit to `CMakeLists.txt` in that submission so the
+image is rebuilt and the new coronet build is cached again; otherwise the new
+coronet is rebuilt on every test run (still correct, just uncached).

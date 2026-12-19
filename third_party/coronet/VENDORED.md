@@ -30,6 +30,11 @@ If `third_party/coronet` is removed, CMake falls back to fetching the pinned
 commit from GitHub via `FetchContent` (mirroring coronet's own dependency
 loading strategy).
 
+When updating this copy, also make a trivial change to the root
+`CMakeLists.txt`. CodeCrafters only rebuilds its test-runner image (and thus
+re-seeds the cached coronet build) when `CMakeLists.txt`, `vcpkg.json`, or
+`vcpkg-configuration.json` changes.
+
 ## Local patches
 
 - `include/coronet/task.hpp`: include every standard header the file uses

@@ -1,6 +1,7 @@
 #include <coronet/coronet.hpp>
 
 #include <charconv>
+#include <chrono>
 #include <csignal>
 #include <cstdint>
 #include <cstdio>
@@ -74,23 +75,55 @@ struct TransparentStringEqual {
 // All client coroutines share one io_context thread, so the map needs no
 // locking. String views used for lookup avoid allocating a temporary key.
 class DataStore {
+private:
+    using Clock = std::chrono::steady_clock;
+
+    struct Entry {
+        std::string value;
+        Clock::time_point expires_at{};
+        bool has_expiry = false;
+    };
+
 public:
     void set(std::string_view key, std::string_view value) {
-        const auto it = values_.find(key);
-        if (it != values_.end()) {
-            it->second.assign(value);
-            return;
-        }
-        values_.emplace(std::string{key}, std::string{value});
+        set_impl(key, value, Clock::time_point{}, false);
     }
 
-    const std::string* get(std::string_view key) const noexcept {
+    void set(std::string_view key, std::string_view value,
+             Clock::duration ttl) {
+        set_impl(key, value, Clock::now() + ttl, true);
+    }
+
+    const std::string* get(std::string_view key) {
         const auto it = values_.find(key);
-        return it == values_.end() ? nullptr : &it->second;
+        if (it == values_.end()) {
+            return nullptr;
+        }
+        if (it->second.has_expiry && Clock::now() >= it->second.expires_at) {
+            values_.erase(it);
+            return nullptr;
+        }
+        return &it->second.value;
     }
 
 private:
-    std::unordered_map<std::string, std::string, TransparentStringHash,
+    void set_impl(std::string_view key, std::string_view value,
+                  Clock::time_point expires_at, bool has_expiry) {
+        const auto it = values_.find(key);
+        if (it != values_.end()) {
+            it->second.value.assign(value);
+            it->second.expires_at = expires_at;
+            it->second.has_expiry = has_expiry;
+            return;
+        }
+        Entry entry;
+        entry.value.assign(value);
+        entry.expires_at = expires_at;
+        entry.has_expiry = has_expiry;
+        values_.emplace(std::string{key}, std::move(entry));
+    }
+
+    std::unordered_map<std::string, Entry, TransparentStringHash,
                        TransparentStringEqual>
         values_;
 };
@@ -214,11 +247,34 @@ void handle_command(const std::vector<std::string_view>& args,
     }
 
     if (ascii_iequals(command, "SET")) {
-        if (args.size() != 3) {
+        if (args.size() == 3) {
+            store.set(args[1], args[2]);
+            response.append("+OK\r\n");
+            return;
+        }
+        if (args.size() != 5) {
             response.append("-ERR wrong number of arguments for 'set' command\r\n");
             return;
         }
-        store.set(args[1], args[2]);
+
+        std::size_t amount = 0;
+        if (!parse_size(args[4], amount) || amount == 0) {
+            response.append("-ERR invalid expire time in 'set' command\r\n");
+            return;
+        }
+
+        if (ascii_iequals(args[3], "EX")) {
+            store.set(args[1], args[2],
+                      std::chrono::seconds{
+                          static_cast<std::chrono::seconds::rep>(amount)});
+        } else if (ascii_iequals(args[3], "PX")) {
+            store.set(args[1], args[2],
+                      std::chrono::milliseconds{
+                          static_cast<std::chrono::milliseconds::rep>(amount)});
+        } else {
+            response.append("-ERR syntax error\r\n");
+            return;
+        }
         response.append("+OK\r\n");
         return;
     }
