@@ -50,10 +50,17 @@ int main(int argc, char **argv) {
   int clifd = accept(server_fd, (struct sockaddr *) &client_addr, (socklen_t *) &client_addr_len);
   std::cout << "Client connected\n";
 
-  const char *response = "+PONG\r\n";
-  send(clifd, response, strlen(response), 0);
+  char buffer[1024];
+  while (true) {
+      int bytes_received = recv(clifd, buffer, sizeof(buffer), 0);
+      if (bytes_received <= 0) {
+          break;
+      }
+      const char *response = "+PONG\r\n";
+      send(clifd, response, strlen(response), 0);
+  }
 
-  // 
+
   close(clifd);
   close(server_fd);
 
