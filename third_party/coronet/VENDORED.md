@@ -32,8 +32,10 @@ loading strategy).
 
 ## Local patches
 
-- `include/coronet/task.hpp`: add the standard headers that the file uses
-  directly (`<concepts>`, `<cstdint>`, `<exception>`, `<utility>`).
+- `include/coronet/task.hpp`: include every standard header the file uses
+  directly (`<cassert>`, `<concepts>`, `<coroutine>`, `<cstddef>`, `<cstdint>`,
+  `<exception>`, `<memory>`, `<new>`, `<optional>`, `<type_traits>`,
+  `<utility>`) and spell the enum's underlying type as `std::uint8_t`.
   The CodeCrafters cpp-23 image compiles with GCC 16, which no longer provides
   `<cstdint>` transitively through `<coroutine>`/`<memory>`; without it,
   `uint8_t` in `task_promise` fails to compile.

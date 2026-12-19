@@ -5,8 +5,10 @@
 #include <cstdint>
 #include <cstdio>
 #include <cstdlib>
+#include <functional>
 #include <string>
 #include <string_view>
+#include <unordered_map>
 #include <utility>
 #include <vector>
 
@@ -40,6 +42,58 @@ bool ascii_iequals(std::string_view lhs, std::string_view rhs) noexcept {
     }
     return true;
 }
+
+struct TransparentStringHash {
+    using is_transparent = void;
+
+    std::size_t operator()(std::string_view value) const noexcept {
+        return std::hash<std::string_view>{}(value);
+    }
+    std::size_t operator()(const std::string& value) const noexcept {
+        return (*this)(std::string_view{value});
+    }
+};
+
+struct TransparentStringEqual {
+    using is_transparent = void;
+
+    bool operator()(std::string_view lhs, std::string_view rhs) const noexcept {
+        return lhs == rhs;
+    }
+    bool operator()(const std::string& lhs, std::string_view rhs) const noexcept {
+        return lhs == rhs;
+    }
+    bool operator()(std::string_view lhs, const std::string& rhs) const noexcept {
+        return lhs == rhs;
+    }
+    bool operator()(const std::string& lhs, const std::string& rhs) const noexcept {
+        return lhs == rhs;
+    }
+};
+
+// All client coroutines share one io_context thread, so the map needs no
+// locking. String views used for lookup avoid allocating a temporary key.
+class DataStore {
+public:
+    void set(std::string_view key, std::string_view value) {
+        const auto it = values_.find(key);
+        if (it != values_.end()) {
+            it->second.assign(value);
+            return;
+        }
+        values_.emplace(std::string{key}, std::string{value});
+    }
+
+    const std::string* get(std::string_view key) const noexcept {
+        const auto it = values_.find(key);
+        return it == values_.end() ? nullptr : &it->second;
+    }
+
+private:
+    std::unordered_map<std::string, std::string, TransparentStringHash,
+                       TransparentStringEqual>
+        values_;
+};
 
 std::size_t parse_inline_request(std::string_view data,
                                  std::vector<std::string_view>& args) {
@@ -133,7 +187,7 @@ void append_bulk_string(std::string& out, std::string_view value) {
 }
 
 void handle_command(const std::vector<std::string_view>& args,
-                    std::string& response) {
+                    DataStore& store, std::string& response) {
     if (args.empty()) {
         return;
     }
@@ -159,13 +213,37 @@ void handle_command(const std::vector<std::string_view>& args,
         return;
     }
 
+    if (ascii_iequals(command, "SET")) {
+        if (args.size() != 3) {
+            response.append("-ERR wrong number of arguments for 'set' command\r\n");
+            return;
+        }
+        store.set(args[1], args[2]);
+        response.append("+OK\r\n");
+        return;
+    }
+
+    if (ascii_iequals(command, "GET")) {
+        if (args.size() != 2) {
+            response.append("-ERR wrong number of arguments for 'get' command\r\n");
+            return;
+        }
+        const std::string* value = store.get(args[1]);
+        if (value == nullptr) {
+            response.append("$-1\r\n");
+            return;
+        }
+        append_bulk_string(response, *value);
+        return;
+    }
+
     response.append("-ERR unknown command\r\n");
 }
 
 // Serve one client connection. Each connection runs as its own coronet
 // coroutine on the single-threaded epoll event loop, so many clients can be
 // handled concurrently without blocking one another.
-coronet::task<> serve_client(coronet::tcp_socket sock) {
+coronet::task<> serve_client(coronet::tcp_socket sock, DataStore& store) {
     char buffer[1024];
     std::string pending;
     pending.reserve(4096);
@@ -189,7 +267,7 @@ coronet::task<> serve_client(coronet::tcp_socket sock) {
                 break;
             }
             consumed += request_size;
-            handle_command(args, response);
+            handle_command(args, store, response);
         }
         if (consumed > 0) {
             pending.erase(0, consumed);
@@ -209,7 +287,7 @@ coronet::task<> serve_client(coronet::tcp_socket sock) {
     }
 }
 
-coronet::task<> run_server(std::uint16_t port) {
+coronet::task<> run_server(std::uint16_t port, DataStore& store) {
     coronet::tcp_acceptor acceptor{coronet::inet_address{port}};
 
     std::fprintf(stderr, "Listening on port %u\n",
@@ -218,7 +296,7 @@ coronet::task<> run_server(std::uint16_t port) {
 
     while (true) {
         coronet::tcp_socket client = co_await acceptor.accept_socket();
-        coronet::co_spawn(serve_client(std::move(client)));
+        coronet::co_spawn(serve_client(std::move(client), store));
     }
 }
 
@@ -240,8 +318,9 @@ int main(int argc, char** argv) {
     // exception-driven, and per-I/O errors are returned directly from the
     // co_await expressions. A startup failure (e.g. port already in use) is
     // fatal and terminates the process.
+    DataStore store;
     coronet::io_context ctx;
-    ctx.co_spawn(run_server(port));
+    ctx.co_spawn(run_server(port, store));
     ctx.start();
     ctx.join();
 

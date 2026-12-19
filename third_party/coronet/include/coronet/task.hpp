@@ -1,14 +1,17 @@
 #pragma once
 
-#include <coroutine>
-#include <memory>
+// Include what this header uses directly. In particular, GCC 16 no longer
+// makes <cstdint> available transitively through <coroutine>/<memory>.
 #include <cassert>
-#include <optional>
-// Include what this header uses directly: GCC 16 no longer makes these
-// available transitively (<cstdint> is needed by `uint8_t` in task_promise).
 #include <concepts>
+#include <coroutine>
+#include <cstddef>
 #include <cstdint>
 #include <exception>
+#include <memory>
+#include <new>
+#include <optional>
+#include <type_traits>
 #include <utility>
 
 namespace coronet {
@@ -368,7 +371,7 @@ private:
     // mono -> 初始状态（monomorphic）-> 构造完成后
     // value -> 已成功返回值 -> co_return x; -> 执行后
     // exception -> 发生异常 -> unhandled_exception() -> 被调用后
-    enum class value_state : uint8_t { mono, value, exception } state;
+    enum class value_state : std::uint8_t { mono, value, exception } state;
     /*
      * 为什么需要 mono 状态？
      * 作用：区分"未初始化"和"已初始化但为空"
