@@ -75,3 +75,19 @@ sh scripts/build.sh
 | `src/waiters.hpp` / `src/waiters.cpp` | Blocked-client registry for `BLPOP` and `XREAD BLOCK`, including timeouts. |
 | `src/commands.hpp` / `src/commands.cpp` | Command dispatch: PING/ECHO/SET/GET/TYPE, list commands and stream commands. Command errors use `std::expected`. |
 | `src/main.cpp` | coronet `io_context` server, connection coroutines, RESP frame handling. |
+
+# Neovim / clangd
+
+The build exports `compile_commands.json` (`CMAKE_EXPORT_COMPILE_COMMANDS ON`)
+and copies it to the repository root after each build, so clangd can resolve
+the C++23 flags, `src/` headers, and the vcpkg-installed coronet headers
+without extra editor configuration:
+
+```sh
+VCPKG_ROOT=/path/to/vcpkg sh scripts/build.sh
+clangd --check=src/main.cpp
+```
+
+The root `compile_commands.json` is gitignored. After a fresh clone, run the
+build once (or press the build key in Neovim) so the database exists; restart
+the LSP client in Neovim (`:LspRestart`) if it was already running.

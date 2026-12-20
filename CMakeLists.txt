@@ -1,4 +1,4 @@
-cmake_minimum_required(VERSION 3.20)
+cmake_minimum_required(VERSION 3.25)
 
 project(redis-starter-cpp LANGUAGES CXX)
 
@@ -11,6 +11,7 @@ endif()
 
 set(CMAKE_CXX_STANDARD 23)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
 set(THREADS_PREFER_PTHREAD_FLAG ON)
 find_package(Threads REQUIRED)
@@ -27,3 +28,16 @@ add_executable(redis ${SOURCE_FILES})
 target_include_directories(redis PRIVATE src)
 target_compile_features(redis PRIVATE cxx_std_23)
 target_link_libraries(redis PRIVATE coronet::coronet Threads::Threads)
+
+# clangd looks for compile_commands.json at the project root (or an ancestor).
+# Copy it there after every build so Neovim/clangd works regardless of whether
+# the build directory is `build` or `buildmsvc` (Visual Studio generators do
+# not support CMAKE_EXPORT_COMPILE_COMMANDS).
+if(CMAKE_EXPORT_COMPILE_COMMANDS AND NOT CMAKE_GENERATOR MATCHES "Visual Studio")
+    add_custom_target(update_compile_commands ALL
+        COMMAND ${CMAKE_COMMAND} -E copy_if_different
+                "${CMAKE_BINARY_DIR}/compile_commands.json"
+                "${CMAKE_SOURCE_DIR}/compile_commands.json"
+        COMMENT "Updating compile_commands.json for clangd"
+        VERBATIM)
+endif()
