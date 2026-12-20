@@ -2,6 +2,8 @@ cmake_minimum_required(VERSION 3.25)
 
 project(redis-starter-cpp LANGUAGES CXX)
 
+include(CTest)
+
 # CodeCrafters' cpp-23 buildpack builds with CMAKE_BUILD_TYPE=Release by default
 # (see .codecrafters/compile.sh). Keep a sensible default for local builds too.
 # Both .codecrafters/compile.sh and your_program.sh go through scripts/build.sh.
@@ -47,4 +49,8 @@ if(CMAKE_EXPORT_COMPILE_COMMANDS AND NOT CMAKE_GENERATOR MATCHES "Visual Studio"
                 "${CMAKE_SOURCE_DIR}/compile_commands.json"
         COMMENT "Updating compile_commands.json for clangd"
         VERBATIM)
+endif()
+
+if(BUILD_TESTING)
+    add_subdirectory(tests)
 endif()

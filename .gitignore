@@ -1045,3 +1045,6 @@ dkms.conf
 *.dis
 
 vcpkg_installed
+
+# Local harness scratch directory
+.dsh-tmp/

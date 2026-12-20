@@ -1,0 +1,870 @@
+[
+  {
+    "group": "base",
+    "slug": "jm1",
+    "title": "Bind to a port",
+    "test_func": "testBindToPort",
+    "ctest_name": "codecrafters.base.bind_to_port"
+  },
+  {
+    "group": "base",
+    "slug": "rg2",
+    "title": "Respond to PING",
+    "test_func": "testPingPongOnce",
+    "ctest_name": "codecrafters.base.ping_pong_once"
+  },
+  {
+    "group": "base",
+    "slug": "wy1",
+    "title": "Respond to multiple PINGs",
+    "test_func": "testPingPongMultiple",
+    "ctest_name": "codecrafters.base.ping_pong_multiple"
+  },
+  {
+    "group": "base",
+    "slug": "zu2",
+    "title": "Handle concurrent clients",
+    "test_func": "testPingPongConcurrent",
+    "ctest_name": "codecrafters.base.ping_pong_concurrent"
+  },
+  {
+    "group": "base",
+    "slug": "qq0",
+    "title": "Implement the ECHO command",
+    "test_func": "testEcho",
+    "ctest_name": "codecrafters.base.echo"
+  },
+  {
+    "group": "base",
+    "slug": "la7",
+    "title": "Implement the SET & GET commands",
+    "test_func": "testGetSet",
+    "ctest_name": "codecrafters.base.get_set"
+  },
+  {
+    "group": "base",
+    "slug": "yz1",
+    "title": "Expiry",
+    "test_func": "testExpiry",
+    "ctest_name": "codecrafters.base.expiry"
+  },
+  {
+    "group": "rdb",
+    "slug": "zg5",
+    "title": "RDB file config",
+    "test_func": "testRdbConfig",
+    "ctest_name": "codecrafters.rdb.rdb_config"
+  },
+  {
+    "group": "rdb",
+    "slug": "jz6",
+    "title": "Read a key",
+    "test_func": "testRdbReadKey",
+    "ctest_name": "codecrafters.rdb.rdb_read_key"
+  },
+  {
+    "group": "rdb",
+    "slug": "gc6",
+    "title": "Read a string value",
+    "test_func": "testRdbReadStringValue",
+    "ctest_name": "codecrafters.rdb.rdb_read_string_value"
+  },
+  {
+    "group": "rdb",
+    "slug": "jw4",
+    "title": "Read multiple keys",
+    "test_func": "testRdbReadMultipleKeys",
+    "ctest_name": "codecrafters.rdb.rdb_read_multiple_keys"
+  },
+  {
+    "group": "rdb",
+    "slug": "dq3",
+    "title": "Read multiple string values",
+    "test_func": "testRdbReadMultipleStringValues",
+    "ctest_name": "codecrafters.rdb.rdb_read_multiple_string_values"
+  },
+  {
+    "group": "rdb",
+    "slug": "sm4",
+    "title": "Read value with expiry",
+    "test_func": "testRdbReadValueWithExpiry",
+    "ctest_name": "codecrafters.rdb.rdb_read_value_with_expiry"
+  },
+  {
+    "group": "aof",
+    "slug": "uj3",
+    "title": "Default AOF options",
+    "test_func": "testAofConfigDefaults",
+    "ctest_name": "codecrafters.aof.aof_config_defaults"
+  },
+  {
+    "group": "aof",
+    "slug": "vd9",
+    "title": "AOF options from flags",
+    "test_func": "testAofConfigFromFlags",
+    "ctest_name": "codecrafters.aof.aof_config_from_flags"
+  },
+  {
+    "group": "aof",
+    "slug": "fm0",
+    "title": "Create append-only directory",
+    "test_func": "testAofCreateAofDirectory",
+    "ctest_name": "codecrafters.aof.aof_create_aof_directory"
+  },
+  {
+    "group": "aof",
+    "slug": "dw4",
+    "title": "Create append-only file",
+    "test_func": "testAofCreateAppendOnlyFile",
+    "ctest_name": "codecrafters.aof.aof_create_append_only_file"
+  },
+  {
+    "group": "aof",
+    "slug": "pb9",
+    "title": "Create manifest file",
+    "test_func": "testAofCreateAofManifestFile",
+    "ctest_name": "codecrafters.aof.aof_create_aof_manifest_file"
+  },
+  {
+    "group": "aof",
+    "slug": "dc8",
+    "title": "Write a single command",
+    "test_func": "testAofWriteSingleCommand",
+    "ctest_name": "codecrafters.aof.aof_write_single_command"
+  },
+  {
+    "group": "aof",
+    "slug": "fi1",
+    "title": "Write multiple commands",
+    "test_func": "testAofWriteMultipleCommands",
+    "ctest_name": "codecrafters.aof.aof_write_multiple_commands"
+  },
+  {
+    "group": "aof",
+    "slug": "ep6",
+    "title": "Filter write commands",
+    "test_func": "testAofFilterCommandsBeforeWrite",
+    "ctest_name": "codecrafters.aof.aof_filter_commands_before_write"
+  },
+  {
+    "group": "aof",
+    "slug": "xz2",
+    "title": "Replay a single command",
+    "test_func": "testAofReplaySingleCommand",
+    "ctest_name": "codecrafters.aof.aof_replay_single_command"
+  },
+  {
+    "group": "aof",
+    "slug": "kn2",
+    "title": "Replay multiple commands",
+    "test_func": "testAofReplayMultipleCommands",
+    "ctest_name": "codecrafters.aof.aof_replay_multiple_commands"
+  },
+  {
+    "group": "replication",
+    "slug": "bw1",
+    "title": "Configure listening port",
+    "test_func": "testReplBindToCustomPort",
+    "ctest_name": "codecrafters.replication.repl_bind_to_custom_port"
+  },
+  {
+    "group": "replication",
+    "slug": "ye5",
+    "title": "The INFO command",
+    "test_func": "testReplInfo",
+    "ctest_name": "codecrafters.replication.repl_info"
+  },
+  {
+    "group": "replication",
+    "slug": "hc6",
+    "title": "The INFO command on a replica",
+    "test_func": "testReplInfoReplica",
+    "ctest_name": "codecrafters.replication.repl_info_replica"
+  },
+  {
+    "group": "replication",
+    "slug": "xc1",
+    "title": "Initial replication ID and offset",
+    "test_func": "testReplReplicationID",
+    "ctest_name": "codecrafters.replication.repl_replication_id"
+  },
+  {
+    "group": "replication",
+    "slug": "gl7",
+    "title": "Send handshake (1/3)",
+    "test_func": "testReplReplicaSendsPing",
+    "ctest_name": "codecrafters.replication.repl_replica_sends_ping"
+  },
+  {
+    "group": "replication",
+    "slug": "eh4",
+    "title": "Send handshake (2/3)",
+    "test_func": "testReplReplicaSendsReplconf",
+    "ctest_name": "codecrafters.replication.repl_replica_sends_replconf"
+  },
+  {
+    "group": "replication",
+    "slug": "ju6",
+    "title": "Send handshake (3/3)",
+    "test_func": "testReplReplicaSendsPsync",
+    "ctest_name": "codecrafters.replication.repl_replica_sends_psync"
+  },
+  {
+    "group": "replication",
+    "slug": "fj0",
+    "title": "Receive handshake (1/2)",
+    "test_func": "testReplMasterReplconf",
+    "ctest_name": "codecrafters.replication.repl_master_replconf"
+  },
+  {
+    "group": "replication",
+    "slug": "vm3",
+    "title": "Receive handshake (2/2)",
+    "test_func": "testReplMasterPsync",
+    "ctest_name": "codecrafters.replication.repl_master_psync"
+  },
+  {
+    "group": "replication",
+    "slug": "cf8",
+    "title": "Empty RDB transfer",
+    "test_func": "testReplMasterPsyncRdb",
+    "ctest_name": "codecrafters.replication.repl_master_psync_rdb"
+  },
+  {
+    "group": "replication",
+    "slug": "zn8",
+    "title": "Single-replica propagation",
+    "test_func": "testReplMasterCmdProp",
+    "ctest_name": "codecrafters.replication.repl_master_cmd_prop"
+  },
+  {
+    "group": "replication",
+    "slug": "hd5",
+    "title": "Multi-replica propagation",
+    "test_func": "testReplMultipleReplicas",
+    "ctest_name": "codecrafters.replication.repl_multiple_replicas"
+  },
+  {
+    "group": "replication",
+    "slug": "yg4",
+    "title": "Command processing",
+    "test_func": "testReplCmdProcessing",
+    "ctest_name": "codecrafters.replication.repl_cmd_processing"
+  },
+  {
+    "group": "replication",
+    "slug": "xv6",
+    "title": "ACKs with no commands",
+    "test_func": "testReplGetaAckZero",
+    "ctest_name": "codecrafters.replication.repl_geta_ack_zero"
+  },
+  {
+    "group": "replication",
+    "slug": "yd3",
+    "title": "ACKs with commands",
+    "test_func": "testReplGetaAckNonZero",
+    "ctest_name": "codecrafters.replication.repl_geta_ack_non_zero"
+  },
+  {
+    "group": "replication",
+    "slug": "my8",
+    "title": "WAIT with no replicas",
+    "test_func": "testWaitZeroReplicas",
+    "ctest_name": "codecrafters.replication.wait_zero_replicas"
+  },
+  {
+    "group": "replication",
+    "slug": "tu8",
+    "title": "WAIT with no commands",
+    "test_func": "testWaitZeroOffset",
+    "ctest_name": "codecrafters.replication.wait_zero_offset"
+  },
+  {
+    "group": "replication",
+    "slug": "na2",
+    "title": "WAIT with multiple commands",
+    "test_func": "testWait",
+    "ctest_name": "codecrafters.replication.wait"
+  },
+  {
+    "group": "streams",
+    "slug": "cc3",
+    "title": "The TYPE command",
+    "test_func": "testStreamsType",
+    "ctest_name": "codecrafters.streams.streams_type"
+  },
+  {
+    "group": "streams",
+    "slug": "cf6",
+    "title": "Create a stream",
+    "test_func": "testStreamsXadd",
+    "ctest_name": "codecrafters.streams.streams_xadd"
+  },
+  {
+    "group": "streams",
+    "slug": "hq8",
+    "title": "Validating entry IDs",
+    "test_func": "testStreamsXaddValidateID",
+    "ctest_name": "codecrafters.streams.streams_xadd_validate_id"
+  },
+  {
+    "group": "streams",
+    "slug": "yh3",
+    "title": "Partially auto-generated IDs",
+    "test_func": "testStreamsXaddPartialAutoid",
+    "ctest_name": "codecrafters.streams.streams_xadd_partial_autoid"
+  },
+  {
+    "group": "streams",
+    "slug": "xu6",
+    "title": "Fully auto-generated IDs",
+    "test_func": "testStreamsXaddFullAutoid",
+    "ctest_name": "codecrafters.streams.streams_xadd_full_autoid"
+  },
+  {
+    "group": "streams",
+    "slug": "zx1",
+    "title": "Query entries from stream",
+    "test_func": "testStreamsXrange",
+    "ctest_name": "codecrafters.streams.streams_xrange"
+  },
+  {
+    "group": "streams",
+    "slug": "yp1",
+    "title": "Query with -",
+    "test_func": "testStreamsXrangeMinID",
+    "ctest_name": "codecrafters.streams.streams_xrange_min_id"
+  },
+  {
+    "group": "streams",
+    "slug": "fs1",
+    "title": "Query with +",
+    "test_func": "testStreamsXrangeMaxID",
+    "ctest_name": "codecrafters.streams.streams_xrange_max_id"
+  },
+  {
+    "group": "streams",
+    "slug": "um0",
+    "title": "Query single stream using XREAD",
+    "test_func": "testStreamsXread",
+    "ctest_name": "codecrafters.streams.streams_xread"
+  },
+  {
+    "group": "streams",
+    "slug": "ru9",
+    "title": "Query multiple streams using XREAD",
+    "test_func": "testStreamsXreadMultiple",
+    "ctest_name": "codecrafters.streams.streams_xread_multiple"
+  },
+  {
+    "group": "streams",
+    "slug": "bs1",
+    "title": "Blocking reads",
+    "test_func": "testStreamsXreadBlock",
+    "ctest_name": "codecrafters.streams.streams_xread_block"
+  },
+  {
+    "group": "streams",
+    "slug": "hw1",
+    "title": "Blocking reads without timeout",
+    "test_func": "testStreamsXreadBlockNoTimeout",
+    "ctest_name": "codecrafters.streams.streams_xread_block_no_timeout"
+  },
+  {
+    "group": "streams",
+    "slug": "xu1",
+    "title": "Blocking reads using $",
+    "test_func": "testStreamsXreadBlockMaxID",
+    "ctest_name": "codecrafters.streams.streams_xread_block_max_id"
+  },
+  {
+    "group": "transactions",
+    "slug": "si4",
+    "title": "The INCR command (1/3)",
+    "test_func": "testTxIncr1",
+    "ctest_name": "codecrafters.transactions.tx_incr1"
+  },
+  {
+    "group": "transactions",
+    "slug": "lz8",
+    "title": "The INCR command (2/3)",
+    "test_func": "testTxIncr2",
+    "ctest_name": "codecrafters.transactions.tx_incr2"
+  },
+  {
+    "group": "transactions",
+    "slug": "mk1",
+    "title": "The INCR command (3/3)",
+    "test_func": "testTxIncr3",
+    "ctest_name": "codecrafters.transactions.tx_incr3"
+  },
+  {
+    "group": "transactions",
+    "slug": "pn0",
+    "title": "The MULTI command",
+    "test_func": "testTxMulti",
+    "ctest_name": "codecrafters.transactions.tx_multi"
+  },
+  {
+    "group": "transactions",
+    "slug": "lo4",
+    "title": "The EXEC command",
+    "test_func": "testTxExec",
+    "ctest_name": "codecrafters.transactions.tx_exec"
+  },
+  {
+    "group": "transactions",
+    "slug": "we1",
+    "title": "Empty transaction",
+    "test_func": "testTxEmpty",
+    "ctest_name": "codecrafters.transactions.tx_empty"
+  },
+  {
+    "group": "transactions",
+    "slug": "rs9",
+    "title": "Queueing commands",
+    "test_func": "testTxQueue",
+    "ctest_name": "codecrafters.transactions.tx_queue"
+  },
+  {
+    "group": "transactions",
+    "slug": "fy6",
+    "title": "Executing a transaction",
+    "test_func": "testTxSuccess",
+    "ctest_name": "codecrafters.transactions.tx_success"
+  },
+  {
+    "group": "transactions",
+    "slug": "rl9",
+    "title": "The DISCARD command",
+    "test_func": "testTxDiscard",
+    "ctest_name": "codecrafters.transactions.tx_discard"
+  },
+  {
+    "group": "transactions",
+    "slug": "sg9",
+    "title": "Failures within transactions",
+    "test_func": "testTxErr",
+    "ctest_name": "codecrafters.transactions.tx_err"
+  },
+  {
+    "group": "transactions",
+    "slug": "jf8",
+    "title": "Multiple transactions",
+    "test_func": "testTxMultiTx",
+    "ctest_name": "codecrafters.transactions.tx_multi_tx"
+  },
+  {
+    "group": "optimistic",
+    "slug": "jb7",
+    "title": "The WATCH command",
+    "test_func": "testOptimisticLockingWatch",
+    "ctest_name": "codecrafters.optimistic.optimistic_locking_watch"
+  },
+  {
+    "group": "optimistic",
+    "slug": "jq9",
+    "title": "WATCH inside transaction",
+    "test_func": "testOptimisticLockingWatchInTxn",
+    "ctest_name": "codecrafters.optimistic.optimistic_locking_watch_in_txn"
+  },
+  {
+    "group": "optimistic",
+    "slug": "mh8",
+    "title": "Tracking key modifications",
+    "test_func": "testOptimisticLockingTrackingKeyModification",
+    "ctest_name": "codecrafters.optimistic.optimistic_locking_tracking_key_modification"
+  },
+  {
+    "group": "optimistic",
+    "slug": "fp0",
+    "title": "Watching multiple keys",
+    "test_func": "testOptimisticLockingWatchMultipleKeys",
+    "ctest_name": "codecrafters.optimistic.optimistic_locking_watch_multiple_keys"
+  },
+  {
+    "group": "optimistic",
+    "slug": "uo9",
+    "title": "Watching missing keys",
+    "test_func": "testOptimisticLockingWatchMissingKey",
+    "ctest_name": "codecrafters.optimistic.optimistic_locking_watch_missing_key"
+  },
+  {
+    "group": "optimistic",
+    "slug": "bn1",
+    "title": "The UNWATCH command",
+    "test_func": "testOptimisticLockingUnwatch",
+    "ctest_name": "codecrafters.optimistic.optimistic_locking_unwatch"
+  },
+  {
+    "group": "optimistic",
+    "slug": "fn4",
+    "title": "Unwatch on EXEC",
+    "test_func": "testOptimisticLockingUnwatchOnExec",
+    "ctest_name": "codecrafters.optimistic.optimistic_locking_unwatch_on_exec"
+  },
+  {
+    "group": "optimistic",
+    "slug": "hq1",
+    "title": "Unwatch on DISCARD",
+    "test_func": "testOptimisticLockingUnwatchOnDiscard",
+    "ctest_name": "codecrafters.optimistic.optimistic_locking_unwatch_on_discard"
+  },
+  {
+    "group": "lists",
+    "slug": "mh6",
+    "title": "Create a list",
+    "test_func": "testListRpush1",
+    "ctest_name": "codecrafters.lists.list_rpush1"
+  },
+  {
+    "group": "lists",
+    "slug": "tn7",
+    "title": "Append an element",
+    "test_func": "testListRpush2",
+    "ctest_name": "codecrafters.lists.list_rpush2"
+  },
+  {
+    "group": "lists",
+    "slug": "lx4",
+    "title": "Append multiple elements",
+    "test_func": "testListRpush3",
+    "ctest_name": "codecrafters.lists.list_rpush3"
+  },
+  {
+    "group": "lists",
+    "slug": "sf6",
+    "title": "List elements (positive indexes)",
+    "test_func": "testListLrangePosIdx",
+    "ctest_name": "codecrafters.lists.list_lrange_pos_idx"
+  },
+  {
+    "group": "lists",
+    "slug": "ri1",
+    "title": "List elements (negative indexes)",
+    "test_func": "testListLrangeNegIndex",
+    "ctest_name": "codecrafters.lists.list_lrange_neg_index"
+  },
+  {
+    "group": "lists",
+    "slug": "gu5",
+    "title": "Prepend elements",
+    "test_func": "testListLpush",
+    "ctest_name": "codecrafters.lists.list_lpush"
+  },
+  {
+    "group": "lists",
+    "slug": "fv6",
+    "title": "Query list length",
+    "test_func": "testListLlen",
+    "ctest_name": "codecrafters.lists.list_llen"
+  },
+  {
+    "group": "lists",
+    "slug": "ef1",
+    "title": "Remove an element",
+    "test_func": "testListLpop1",
+    "ctest_name": "codecrafters.lists.list_lpop1"
+  },
+  {
+    "group": "lists",
+    "slug": "jp1",
+    "title": "Remove multiple elements",
+    "test_func": "testListLpop2",
+    "ctest_name": "codecrafters.lists.list_lpop2"
+  },
+  {
+    "group": "lists",
+    "slug": "ec3",
+    "title": "Blocking retrieval",
+    "test_func": "testListBlpopNoTimeout",
+    "ctest_name": "codecrafters.lists.list_blpop_no_timeout"
+  },
+  {
+    "group": "lists",
+    "slug": "xj7",
+    "title": "Blocking retrieval with timeout",
+    "test_func": "testListBlpopWithTimeout",
+    "ctest_name": "codecrafters.lists.list_blpop_with_timeout"
+  },
+  {
+    "group": "pubsub",
+    "slug": "mx3",
+    "title": "Subscribe to a channel",
+    "test_func": "testPubSubSubscribe1",
+    "ctest_name": "codecrafters.pubsub.pub_sub_subscribe1"
+  },
+  {
+    "group": "pubsub",
+    "slug": "zc8",
+    "title": "Subscribe to multiple channels",
+    "test_func": "testPubSubSubscribe2",
+    "ctest_name": "codecrafters.pubsub.pub_sub_subscribe2"
+  },
+  {
+    "group": "pubsub",
+    "slug": "aw8",
+    "title": "Enter subscribed mode",
+    "test_func": "testPubSubSubscribe3",
+    "ctest_name": "codecrafters.pubsub.pub_sub_subscribe3"
+  },
+  {
+    "group": "pubsub",
+    "slug": "lf1",
+    "title": "PING in subscribed mode",
+    "test_func": "testPubSubSubscribe4",
+    "ctest_name": "codecrafters.pubsub.pub_sub_subscribe4"
+  },
+  {
+    "group": "pubsub",
+    "slug": "hf2",
+    "title": "Publish a message",
+    "test_func": "testPubSubPublish1",
+    "ctest_name": "codecrafters.pubsub.pub_sub_publish1"
+  },
+  {
+    "group": "pubsub",
+    "slug": "dn4",
+    "title": "Deliver messages",
+    "test_func": "testPubSubPublish2",
+    "ctest_name": "codecrafters.pubsub.pub_sub_publish2"
+  },
+  {
+    "group": "pubsub",
+    "slug": "ze9",
+    "title": "Unsubscribe",
+    "test_func": "testPubSubUnsubscribe",
+    "ctest_name": "codecrafters.pubsub.pub_sub_unsubscribe"
+  },
+  {
+    "group": "sorted_sets",
+    "slug": "ct1",
+    "title": "Create a sorted set",
+    "test_func": "testZsetZadd1",
+    "ctest_name": "codecrafters.sorted_sets.zset_zadd1"
+  },
+  {
+    "group": "sorted_sets",
+    "slug": "hf1",
+    "title": "Add members",
+    "test_func": "testZsetZadd2",
+    "ctest_name": "codecrafters.sorted_sets.zset_zadd2"
+  },
+  {
+    "group": "sorted_sets",
+    "slug": "lg6",
+    "title": "Retrieve member rank",
+    "test_func": "testZsetZrank",
+    "ctest_name": "codecrafters.sorted_sets.zset_zrank"
+  },
+  {
+    "group": "sorted_sets",
+    "slug": "ic1",
+    "title": "List sorted set members",
+    "test_func": "testZsetZrangePosIndex",
+    "ctest_name": "codecrafters.sorted_sets.zset_zrange_pos_index"
+  },
+  {
+    "group": "sorted_sets",
+    "slug": "bj4",
+    "title": "ZRANGE with negative indexes",
+    "test_func": "testZsetZrangeNegIndex",
+    "ctest_name": "codecrafters.sorted_sets.zset_zrange_neg_index"
+  },
+  {
+    "group": "sorted_sets",
+    "slug": "kn4",
+    "title": "Count sorted set members",
+    "test_func": "testZsetZcard",
+    "ctest_name": "codecrafters.sorted_sets.zset_zcard"
+  },
+  {
+    "group": "sorted_sets",
+    "slug": "gd7",
+    "title": "Retrieve member score",
+    "test_func": "testZsetZscore",
+    "ctest_name": "codecrafters.sorted_sets.zset_zscore"
+  },
+  {
+    "group": "sorted_sets",
+    "slug": "sq7",
+    "title": "Remove a member",
+    "test_func": "testZsetZrem",
+    "ctest_name": "codecrafters.sorted_sets.zset_zrem"
+  },
+  {
+    "group": "bitmaps",
+    "slug": "bq9",
+    "title": "Create a bitmap",
+    "test_func": "testBitmapsSet1",
+    "ctest_name": "codecrafters.bitmaps.bitmaps_set1"
+  },
+  {
+    "group": "bitmaps",
+    "slug": "qj1",
+    "title": "Retrieve a bit",
+    "test_func": "testBitmapsGet2",
+    "ctest_name": "codecrafters.bitmaps.bitmaps_get2"
+  },
+  {
+    "group": "bitmaps",
+    "slug": "yj2",
+    "title": "Read a string as bits",
+    "test_func": "testReadStringAsBits",
+    "ctest_name": "codecrafters.bitmaps.read_string_as_bits"
+  },
+  {
+    "group": "bitmaps",
+    "slug": "pk5",
+    "title": "Read bits as a string",
+    "test_func": "testReadBitsAsString",
+    "ctest_name": "codecrafters.bitmaps.read_bits_as_string"
+  },
+  {
+    "group": "bitmaps",
+    "slug": "yf6",
+    "title": "Grow a bitmap",
+    "test_func": "testBitmapsGrow",
+    "ctest_name": "codecrafters.bitmaps.bitmaps_grow"
+  },
+  {
+    "group": "bitmaps",
+    "slug": "nx3",
+    "title": "Count set bits",
+    "test_func": "testBitmapsBitcount",
+    "ctest_name": "codecrafters.bitmaps.bitmaps_bitcount"
+  },
+  {
+    "group": "bitmaps",
+    "slug": "hv4",
+    "title": "AND two bitmaps",
+    "test_func": "testBitmapsBitopAnd",
+    "ctest_name": "codecrafters.bitmaps.bitmaps_bitop_and"
+  },
+  {
+    "group": "bitmaps",
+    "slug": "dk2",
+    "title": "AND bitmaps of different lengths",
+    "test_func": "testBitmapsBitopAndDiffLength",
+    "ctest_name": "codecrafters.bitmaps.bitmaps_bitop_and_diff_length"
+  },
+  {
+    "group": "bitmaps",
+    "slug": "fr8",
+    "title": "OR two bitmaps",
+    "test_func": "testBitmapsBitopOr",
+    "ctest_name": "codecrafters.bitmaps.bitmaps_bitop_or"
+  },
+  {
+    "group": "geospatial",
+    "slug": "zt4",
+    "title": "Respond to GEOADD",
+    "test_func": "testGeospatialGeoadd",
+    "ctest_name": "codecrafters.geospatial.geospatial_geoadd"
+  },
+  {
+    "group": "geospatial",
+    "slug": "ck3",
+    "title": "Validate coordinates",
+    "test_func": "testGeospatialValidateCoordinates",
+    "ctest_name": "codecrafters.geospatial.geospatial_validate_coordinates"
+  },
+  {
+    "group": "geospatial",
+    "slug": "tn5",
+    "title": "Store a location",
+    "test_func": "testGeospatialStoreLocation",
+    "ctest_name": "codecrafters.geospatial.geospatial_store_location"
+  },
+  {
+    "group": "geospatial",
+    "slug": "cr3",
+    "title": "Calculate location score",
+    "test_func": "testGeospatialCalculateScore",
+    "ctest_name": "codecrafters.geospatial.geospatial_calculate_score"
+  },
+  {
+    "group": "geospatial",
+    "slug": "xg4",
+    "title": "Respond to GEOPOS",
+    "test_func": "testGeospatialGeopos",
+    "ctest_name": "codecrafters.geospatial.geospatial_geopos"
+  },
+  {
+    "group": "geospatial",
+    "slug": "hb5",
+    "title": "Decode coordinates",
+    "test_func": "testGeospatialDecodeCoordinates",
+    "ctest_name": "codecrafters.geospatial.geospatial_decode_coordinates"
+  },
+  {
+    "group": "geospatial",
+    "slug": "ek6",
+    "title": "Calculate distance",
+    "test_func": "testGeospatialGeodist",
+    "ctest_name": "codecrafters.geospatial.geospatial_geodist"
+  },
+  {
+    "group": "geospatial",
+    "slug": "rm9",
+    "title": "Search within radius",
+    "test_func": "testGeospatialGeosearch",
+    "ctest_name": "codecrafters.geospatial.geospatial_geosearch"
+  },
+  {
+    "group": "auth",
+    "slug": "jn4",
+    "title": "Respond to ACL WHOAMI",
+    "test_func": "testWhoami",
+    "ctest_name": "codecrafters.auth.whoami"
+  },
+  {
+    "group": "auth",
+    "slug": "gx8",
+    "title": "Respond to ACL GETUSER",
+    "test_func": "testGetUserResponse",
+    "ctest_name": "codecrafters.auth.get_user_response"
+  },
+  {
+    "group": "auth",
+    "slug": "ql6",
+    "title": "The nopass flag",
+    "test_func": "testGetUserNopassFlagRetrieval",
+    "ctest_name": "codecrafters.auth.get_user_nopass_flag_retrieval"
+  },
+  {
+    "group": "auth",
+    "slug": "pl7",
+    "title": "The passwords property",
+    "test_func": "testGetUserPasswordsRetrieval",
+    "ctest_name": "codecrafters.auth.get_user_passwords_retrieval"
+  },
+  {
+    "group": "auth",
+    "slug": "uv9",
+    "title": "Setting default user password",
+    "test_func": "testSetUserPassword",
+    "ctest_name": "codecrafters.auth.set_user_password"
+  },
+  {
+    "group": "auth",
+    "slug": "hz3",
+    "title": "The AUTH command",
+    "test_func": "testAuthCommandResponse",
+    "ctest_name": "codecrafters.auth.auth_command_response"
+  },
+  {
+    "group": "auth",
+    "slug": "nm2",
+    "title": "Enforce authentication",
+    "test_func": "testdefaultUserAuthentication",
+    "ctest_name": "codecrafters.auth.default_user_authentication"
+  },
+  {
+    "group": "auth",
+    "slug": "ws7",
+    "title": "Authenticate using AUTH",
+    "test_func": "testAuthCommandAuthentication",
+    "ctest_name": "codecrafters.auth.auth_command_authentication"
+  }
+]

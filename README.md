@@ -103,6 +103,60 @@ source files. Each command family still lives in its own source file.
 | `src/geo.hpp` / `src/geo.cpp` | Redis geohash encode/decode and haversine distance. |
 | `src/util.hpp`, `src/command_utils.hpp` | Small shared helpers: ASCII case-insensitivity, double formatting, error results. |
 | `src/main.cpp` | coronet `io_context` server, accept loop, and per-connection RESP coroutine. |
+| `tests/CMakeLists.txt` | CTest integration: registers one CTest test per CodeCrafters stage. |
+| `tests/run_codecrafters_stage.cmake` | Runs one redis-tester stage in an isolated temporary directory. |
+| `tests/codecrafters_cases.json` | Generated stage manifest (slug, title, test function, CTest name). |
+| `scripts/generate_codecrafters_test_cases.py` | Regenerates the manifest from a redis-tester checkout. |
+
+# Testing
+
+The repository has a CTest integration for the official CodeCrafters Redis
+tester: **one CTest test per stage** (124 stages). The stage list is generated
+from the tester's `tester_definition.go` and `course_definition.yml`, so tests
+stay aligned with the tester version:
+
+```sh
+python3 scripts/generate_codecrafters_test_cases.py /path/to/redis-tester
+```
+
+Point CMake at a built `redis-tester` executable and run the suite:
+
+```sh
+# Fresh clone: build with the tester path in the environment.
+VCPKG_ROOT=/path/to/vcpkg CODECRAFTERS_TESTER=/path/to/redis-tester \
+    sh scripts/build.sh
+ctest --test-dir build --output-on-failure
+```
+
+If the build already exists, re-run CMake to pick up the tester:
+
+```sh
+cmake -B build -S . -DCODECRAFTERS_TESTER=/path/to/redis-tester
+cmake --build build --parallel
+ctest --test-dir build --output-on-failure
+```
+
+`CODECRAFTERS_TESTER` can also be supplied through the environment, or a
+`redis-tester` executable in `PATH` is used automatically. If no tester is
+found, CMake still configures normally and simply skips registering the
+CodeCrafters tests; the CodeCrafters submission build therefore does not depend
+on the test runner. Test targets are labelled with `codecrafters` and their
+group, for example `ctest --test-dir build -L rdb`. They are marked
+`RUN_SERIAL` because each stage starts a server on the standard Redis ports.
+
+The runner creates an isolated temporary repository per stage with a generated
+`your_program.sh` pointing at the just-built `redis` binary. This mirrors what
+the CodeCrafters platform does, including the working directory used by
+configuration tests.
+
+The tester itself is not vendored. On WSL, a Windows-side listener on port 6379
+can intercept tests. Stop it, or run the suite in a private network namespace:
+
+```sh
+bwrap --unshare-net --bind / / --dev /dev --proc /proc \
+    --chdir "$PWD/build" \
+    ctest --test-dir "$PWD/build" --output-on-failure
+```
 
 # Design notes
 
