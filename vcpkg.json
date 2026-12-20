@@ -1,6 +1,10 @@
 {
   "name": "redis-starter-cpp",
   "version-string": "0.0.0",
-  "description": "No vcpkg dependencies: coronet is vendored under third_party/coronet and linked directly by CMakeLists.txt. This empty manifest only keeps the CodeCrafters cpp-23 image's `vcpkg install` step valid.",
-  "dependencies": []
+  "dependencies": [
+    {
+      "name": "lsqyling-coronet",
+      "default-features": false
+    }
+  ]
 }

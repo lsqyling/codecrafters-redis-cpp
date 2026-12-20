@@ -1045,13 +1045,3 @@ dkms.conf
 *.dis
 
 vcpkg_installed
-
-##### Project
-# FetchContent download cache for coronet (only used when third_party/coronet
-# is absent); never commit downloaded dependency sources.
-extern/
-
-# Always track vendored sources, even when generic ignore rules match paths
-# inside them (e.g. third_party/coronet/include/coronet/log/ matches [Ll]og/).
-!third_party/
-!third_party/**
