@@ -15,6 +15,9 @@ namespace redis {
 
 // Per-connection state. Output is queued so a publisher/replication writer can
 // enqueue frames while the connection's own coroutine is blocked on recv().
+// Sends are performed with a raw non-blocking send() rather than coronet's
+// async send: coronet uses EPOLLONESHOT per fd, so awaiting send() on the same
+// fd while another coroutine awaits recv() would overwrite the recv wait.
 class Connection : public std::enable_shared_from_this<Connection> {
 public:
     explicit Connection(coronet::tcp_socket socket);
@@ -44,10 +47,12 @@ public:
     std::uint64_t last_write_offset{0};
 
 private:
-    static coronet::task<> write_loop(std::shared_ptr<Connection> self);
+    static coronet::task<> flush_loop(std::shared_ptr<Connection> self);
+    void flush_now();
 
     coronet::tcp_socket socket_;
     std::string outbox_;
+    std::size_t outbox_offset_{0};
     bool writing_{false};
     bool closed_{false};
 };

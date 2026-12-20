@@ -33,6 +33,19 @@ Note: This section is for stages 2 and beyond.
 1. Run `codecrafters submit` to submit your solution to CodeCrafters. Test
    output will be streamed to your terminal.
 
+# Implemented features
+
+- RESP2 parsing/encoding, pipelining, and inline commands
+- Strings, lists (including `BLPOP`), and streams (`XADD`/`XRANGE`/`XREAD BLOCK`)
+- Transactions (`MULTI`/`EXEC`/`DISCARD`) and optimistic locking (`WATCH`/`UNWATCH`)
+- Pub/Sub (`SUBSCRIBE`/`UNSUBSCRIBE`/`PUBLISH`)
+- Sorted sets, bitmaps, and geospatial commands
+- Authentication and the default ACL user (`AUTH`/`ACL`)
+- RDB loading at startup
+- AOF persistence, manifest handling, and replay
+- Master/replica replication (handshake, RDB transfer, command propagation,
+  replica acknowledgements, and `WAIT`)
+
 # Build and dependencies
 
 The project uses [coronet](https://github.com/lsqyling/coronet) as its
@@ -71,10 +84,38 @@ sh scripts/build.sh
 | File | Responsibility |
 |------|----------------|
 | `src/resp.hpp` / `src/resp.cpp` | RESP request parsing and response encoding. Errors use C++23 `std::expected` (`ParseError`). |
-| `src/store.hpp` / `src/store.cpp` | Data store module: strings, lists, streams, key expiry. Store errors use `std::expected`. |
-| `src/waiters.hpp` / `src/waiters.cpp` | Blocked-client registry for `BLPOP` and `XREAD BLOCK`, including timeouts. |
-| `src/commands.hpp` / `src/commands.cpp` | Command dispatch: PING/ECHO/SET/GET/TYPE, list commands and stream commands. Command errors use `std::expected`. |
-| `src/main.cpp` | coronet `io_context` server, connection coroutines, RESP frame handling. |
+| `src/store.hpp` / `src/store.cpp` | Data store: strings, lists, streams, sorted sets, expiry, and key versions for `WATCH`. |
+| `src/connection.hpp` / `src/connection.cpp` | Per-connection state (auth, transaction queue, watches, subscriptions, replication offsets) and outbound buffer. |
+| `src/server.hpp` / `src/server.cpp` | Server-wide modules and startup (RDB load, AOF replay). |
+| `src/waiters.hpp` / `src/waiters.cpp` | Blocked-client registry for `BLPOP`, `XREAD BLOCK`, and replication acks, including timeouts. |
+| `src/commands.hpp` / `src/commands.cpp` | Command table, authentication/subscribed-mode checks, transaction dispatch, and write hooks (AOF/replication). |
+| `src/commands_*.cpp` | One translation unit per command family: core, list, stream, zset, bitmap, geo, pubsub, auth, replication. |
+| `src/config.hpp` / `src/config.cpp` | Command-line configuration (`--port`, RDB/AOF options, `--replicaof`). |
+| `src/aof.hpp` / `src/aof.cpp` | AOF directory/manifest setup, append, and replay input. |
+| `src/rdb.hpp` / `src/rdb.cpp` | RDB string-key loader (expiry, AUX, length/string encodings, LZF). |
+| `src/replication.hpp` / `src/replication.cpp` | Replica list, master offset/propagation, `PSYNC` RDB payload, and replica client handshake/stream loop. |
+| `src/pubsub.hpp` / `src/pubsub.cpp` | Channel subscriptions and message fan-out. |
+| `src/auth.hpp` / `src/auth.cpp`, `src/sha256.cpp` | Default user password state and SHA-256 hashing. |
+| `src/geo.hpp` / `src/geo.cpp` | Redis geohash encode/decode and haversine distance. |
+| `src/util.hpp`, `src/command_utils.hpp` | Small shared helpers: ASCII case-insensitivity, double formatting, error results. |
+| `src/main.cpp` | coronet `io_context` server, accept loop, and per-connection RESP coroutine. |
+
+# Design notes
+
+- A single `coronet::io_context` runs all connections. Each client is an
+  independent coroutine, so blocked commands (`BLPOP`, `XREAD BLOCK`, `WAIT`)
+  suspend only that client and never block the event loop.
+- Request-path errors are returned as `std::expected`; no exceptions are used
+  for normal protocol or validation failures.
+- Command handlers never touch persistence or replication directly. After a
+  successful command marked `write`, the dispatcher appends the original RESP
+  command to the AOF (when enabled) and propagates it to replicas (when master),
+  advancing the master replication offset.
+- The outbound buffer uses a non-blocking raw `send()` instead of coronet's
+  async `send()`. coronet registers one `EPOLLONESHOT` operation per fd, so a
+  write coroutine awaiting `send()` on the same socket as a `recv()` wait would
+  overwrite the read registration. If the kernel send buffer is full, a short
+  timer retries the send without touching the socket's epoll registration.
 
 # Neovim / clangd
 

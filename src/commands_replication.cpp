@@ -106,7 +106,7 @@ CommandResult cmd_info(CommandContext& context, const CommandArgs& args) {
     if (args.size() > 2) {
         return wrong_args("info");
     }
-    const auto& server = context.server;
+    auto& server = context.server;
     std::string payload = "# Replication\r\n";
     if (server.is_master()) {
         payload += "role:master\r\n";

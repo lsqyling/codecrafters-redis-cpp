@@ -1,6 +1,5 @@
 #pragma once
 
-#include <cmath>
 #include <string>
 #include <string_view>
 #include <utility>
@@ -24,10 +23,6 @@ inline CommandResult wrong_args(std::string_view command) {
     message.append(command);
     message.append("' command");
     return std::unexpected(std::move(message));
-}
-
-inline bool valid_number(double value) noexcept {
-    return std::isfinite(value);
 }
 
 }  // namespace redis

@@ -14,7 +14,8 @@ namespace {
 
 bool valid_coordinates(double latitude, double longitude) noexcept {
     return latitude >= geo::kLatitudeMin && latitude <= geo::kLatitudeMax &&
- longitude >= geo::kLongitudeMin && longitude <= geo::kLongitudeMax;
+           longitude >= geo::kLongitudeMin &&
+           longitude <= geo::kLongitudeMax;
 }
 
 CommandResult invalid_coordinate_error(double latitude, double longitude) {

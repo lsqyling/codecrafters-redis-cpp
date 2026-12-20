@@ -3,7 +3,6 @@
 #include <csignal>
 #include <cstdint>
 #include <cstdio>
-#include <cstdlib>
 #include <memory>
 #include <string>
 #include <string_view>
@@ -77,6 +76,7 @@ coronet::task<> serve_client(std::shared_ptr<redis::Connection> connection,
         }
     }
 
+    connection->close();
     server.pubsub.remove_connection(connection);
     server.replication.remove_replica(connection.get());
 }
