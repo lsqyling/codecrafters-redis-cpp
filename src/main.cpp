@@ -4,15 +4,18 @@
 #include <cstdint>
 #include <cstdio>
 #include <cstdlib>
+#include <memory>
 #include <string>
 #include <string_view>
 #include <utility>
 #include <vector>
 
 #include "commands.hpp"
+#include "config.hpp"
+#include "connection.hpp"
+#include "replication.hpp"
 #include "resp.hpp"
-#include "store.hpp"
-#include "waiters.hpp"
+#include "server.hpp"
 
 namespace {
 
@@ -21,8 +24,8 @@ constexpr std::uint16_t kDefaultPort = 6379;
 // Serve one client connection. Each connection runs as its own coronet
 // coroutine on the single-threaded epoll event loop, so many clients can be
 // handled concurrently without blocking one another.
-coronet::task<> serve_client(coronet::tcp_socket sock, redis::DataStore& store,
-                             redis::WaiterRegistry& waiters) {
+coronet::task<> serve_client(std::shared_ptr<redis::Connection> connection,
+                             redis::Server& server) {
     char buffer[4096];
     std::string pending;
     pending.reserve(4096);
@@ -31,7 +34,7 @@ coronet::task<> serve_client(coronet::tcp_socket sock, redis::DataStore& store,
     args.reserve(8);
 
     while (true) {
-        const int received = co_await sock.recv(buffer);
+        const int received = co_await connection->socket().recv(buffer);
         if (received <= 0) {
             break;
         }
@@ -56,8 +59,9 @@ coronet::task<> serve_client(coronet::tcp_socket sock, redis::DataStore& store,
             }
             consumed += *parsed;
 
-            const auto result = co_await redis::execute_command(
-                args, store, waiters, response);
+            redis::CommandContext context{server, connection, response,
+                                          false, false, false};
+            const auto result = co_await redis::execute_command(context, args);
             if (!result) {
                 redis::resp::append_error(response, result.error());
             }
@@ -65,35 +69,32 @@ coronet::task<> serve_client(coronet::tcp_socket sock, redis::DataStore& store,
         if (consumed > 0) {
             pending.erase(0, consumed);
         }
-
-        // A send may write only part of the buffer; keep going until the whole
-        // response has been handed to the kernel.
-        std::size_t offset = 0;
-        while (offset < response.size()) {
-            const int sent = co_await sock.send(
-                {response.data() + offset, response.size() - offset});
-            if (sent <= 0) {
-                co_return;
-            }
-            offset += static_cast<std::size_t>(sent);
+        if (!response.empty()) {
+            connection->enqueue(response);
         }
         if (close_after_write) {
             break;
         }
     }
+
+    server.pubsub.remove_connection(connection);
+    server.replication.remove_replica(connection.get());
 }
 
-coronet::task<> run_server(std::uint16_t port, redis::DataStore& store,
-                           redis::WaiterRegistry& waiters) {
-    coronet::tcp_acceptor acceptor{coronet::inet_address{port}};
+coronet::task<> run_server(redis::Server& server) {
+    coronet::tcp_acceptor acceptor{
+        coronet::inet_address{server.config.port}};
 
     std::fprintf(stderr, "Listening on port %u\n",
-                 static_cast<unsigned>(port));
+                 static_cast<unsigned>(server.config.port));
     std::fflush(stderr);
 
     while (true) {
         coronet::tcp_socket client = co_await acceptor.accept_socket();
-        coronet::co_spawn(serve_client(std::move(client), store, waiters));
+        auto connection =
+            std::make_shared<redis::Connection>(std::move(client));
+        connection->authenticated = server.auth.default_nopass();
+        coronet::co_spawn(serve_client(std::move(connection), server));
     }
 }
 
@@ -106,19 +107,22 @@ int main(int argc, char** argv) {
     std::signal(SIGPIPE, SIG_IGN);
 #endif
 
-    std::uint16_t port = kDefaultPort;
-    if (argc > 1) {
-        port = static_cast<std::uint16_t>(std::atoi(argv[1]));
+    auto config = redis::ServerConfig::from_args(argc, argv);
+    if (config.port == 0) {
+        config.port = kDefaultPort;
     }
+
+    redis::Server server(std::move(config));
+    server.initialize();
 
     // No try/catch on the request path: coronet's io_context scheduler is not
     // exception-driven, and per-I/O errors are returned directly from the
-    // co_await expressions. A startup failure (e.g. port already in use) is
-    // fatal and terminates the process.
-    redis::DataStore store;
-    redis::WaiterRegistry waiters;
+    // co_await expressions. A startup failure is fatal.
     coronet::io_context ctx;
-    ctx.co_spawn(run_server(port, store, waiters));
+    if (server.config.is_replica()) {
+        ctx.co_spawn(redis::run_replica_client(server));
+    }
+    ctx.co_spawn(run_server(server));
     ctx.start();
     ctx.join();
 

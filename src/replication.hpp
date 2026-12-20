@@ -14,6 +14,9 @@ namespace redis {
 
 class Server;
 
+inline constexpr std::string_view kReplicaAckWaitKey =
+    "__redis_replica_ack__";
+
 // Master-side replication state. Client-side (replica) logic lives in
 // run_replica_client().
 class ReplicationState {
@@ -37,6 +40,9 @@ private:
     std::vector<std::weak_ptr<Connection>> replicas_;
     void prune_closed();
 };
+
+void append_full_resync_response(std::string& out,
+                                    const ReplicationState& replication);
 
 // Connects to the configured master, performs the Redis handshake and applies
 // the replication stream. Intended to run as a background coroutine.

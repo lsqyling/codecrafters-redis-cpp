@@ -1,6 +1,8 @@
 #include "server.hpp"
 
 #include <filesystem>
+#include <cstdio>
+#include <utility>
 #include <memory>
 #include <string>
 #include <string_view>

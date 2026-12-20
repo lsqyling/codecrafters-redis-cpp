@@ -198,6 +198,17 @@ coronet::task<> replica_stream(ReplicaLink& link, Server& server,
 
 }  // namespace
 
+void append_full_resync_response(std::string& out,
+                                 const ReplicationState& replication) {
+    resp::append_simple_string(
+        out, "FULLRESYNC " + replication.replid + " " +
+                 std::to_string(replication.offset));
+    out.push_back('$');
+    out += std::to_string(sizeof(kEmptyRdb) - 1);
+    out += "\r\n";
+    out.append(kEmptyRdb, sizeof(kEmptyRdb) - 1);
+}
+
 ReplicationState::ReplicationState(bool is_replica)
     : replid(kReplId), is_replica(is_replica) {}
 
