@@ -33,5 +33,7 @@ void append_bulk_string(std::string& out, std::string_view value);
 void append_null_bulk_string(std::string& out);
 void append_null_array(std::string& out);
 void append_array_header(std::string& out, std::size_t count);
+void append_command(std::string& out,
+                    const std::vector<std::string_view>& args);
 
 }  // namespace redis::resp

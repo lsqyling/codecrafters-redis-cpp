@@ -183,4 +183,12 @@ void append_array_header(std::string& out, std::size_t count) {
     out.append("\r\n");
 }
 
+void append_command(std::string& out,
+                    const std::vector<std::string_view>& args) {
+    append_array_header(out, args.size());
+    for (const auto arg : args) {
+        append_bulk_string(out, arg);
+    }
+}
+
 }  // namespace redis::resp
