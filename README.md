@@ -79,6 +79,10 @@ target_link_libraries(redis PRIVATE coronet::coronet Threads::Threads)
 sh scripts/build.sh
 ```
 
+The `redis` target uses CMake's unity build (`UNITY_BUILD_BATCH_SIZE 12`) so a
+clean build parses the shared coronet/std/project headers once per group of
+source files. Each command family still lives in its own source file.
+
 # Source layout
 
 | File | Responsibility |
@@ -128,6 +132,11 @@ without extra editor configuration:
 VCPKG_ROOT=/path/to/vcpkg sh scripts/build.sh
 clangd --check=src/main.cpp
 ```
+
+Because the target is a unity build, `compile_commands.json` lists the generated
+unity translation units rather than every source file. clangd infers a
+per-source command from those entries, so per-file diagnostics and
+`clangd --check=src/main.cpp` still work.
 
 The root `compile_commands.json` is gitignored. After a fresh clone, run the
 build once (or press the build key in Neovim) so the database exists; restart

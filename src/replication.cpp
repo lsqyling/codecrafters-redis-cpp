@@ -32,6 +32,8 @@ constexpr char kEmptyRdb[] =
     "\x08\x61\x6f\x66\x2d\x62\x61\x73\x65\xc0\x00\xff\xf0\x6e\x3b\xfe\xc0"
     "\xff\x5a\xa2";
 
+}  // namespace
+
 class ReplicaLink {
 public:
     explicit ReplicaLink(coronet::tcp_socket socket)
@@ -96,6 +98,8 @@ private:
     coronet::tcp_socket socket_;
     std::string buffer_;
 };
+
+namespace {
 
 coronet::task<bool> perform_handshake(ReplicaLink& link, Server& server) {
     if (!co_await link.send_command({"PING"})) {

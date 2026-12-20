@@ -28,6 +28,14 @@ add_executable(redis ${SOURCE_FILES})
 target_include_directories(redis PRIVATE src)
 target_link_libraries(redis PRIVATE coronet::coronet Threads::Threads)
 
+# Keep each command family in its own source file, but compile groups of them
+# together. A clean build parses the shared coronet/std/project headers once per
+# group instead of once per file, keeping CodeCrafters' timed builds fast.
+set_target_properties(redis PROPERTIES
+    UNITY_BUILD ON
+    UNITY_BUILD_BATCH_SIZE 12
+)
+
 # clangd looks for compile_commands.json at the project root (or an ancestor).
 # Copy it there after every build so Neovim/clangd works regardless of whether
 # the build directory is `build` or `buildmsvc` (Visual Studio generators do
