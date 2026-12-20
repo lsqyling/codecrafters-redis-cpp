@@ -70,7 +70,7 @@ Installed packages live in `vcpkg_installed/` (gitignored), and CMake consumes
 them with:
 
 ```cmake
-find_package(coronet CONFIG REQUIRED)
+find_package(coronet CONFIG QUIET)  # CMakeLists reports a clearer error if missing
 target_link_libraries(redis PRIVATE coronet::coronet Threads::Threads)
 ```
 
@@ -82,6 +82,12 @@ sh scripts/build.sh
 The `redis` target uses CMake's unity build (`UNITY_BUILD_BATCH_SIZE 12`) so a
 clean build parses the shared coronet/std/project headers once per group of
 source files. Each command family still lives in its own source file.
+
+CMakeLists selects the vcpkg toolchain before `project()`: an explicit
+`-DCMAKE_TOOLCHAIN_FILE` wins, then `VCPKG_ROOT`, then a local vcpkg checkout.
+It also reuses the repository's `vcpkg_installed/` tree. This means a plain
+configure works after dependencies have been installed once, including editor
+build shortcuts such as `cmake -B build -G Ninja`.
 
 # Source layout
 
@@ -119,22 +125,22 @@ stay aligned with the tester version:
 python3 scripts/generate_codecrafters_test_cases.py /path/to/redis-tester
 ```
 
-Point CMake at a built `redis-tester` executable and run the suite:
+Build with the tester path (and, on WSL, network isolation) through the same
+script used by CodeCrafters:
 
 ```sh
-# Fresh clone: build with the tester path in the environment.
-VCPKG_ROOT=/path/to/vcpkg CODECRAFTERS_TESTER=/path/to/redis-tester \
+VCPKG_ROOT=/path/to/vcpkg \
+CODECRAFTERS_TESTER=/path/to/redis-tester \
+REDIS_CODECRAFTERS_TEST_ISOLATE_NETWORK=ON \
     sh scripts/build.sh
 ctest --test-dir build --output-on-failure
 ```
 
-If the build already exists, re-run CMake to pick up the tester:
-
-```sh
-cmake -B build -S . -DCODECRAFTERS_TESTER=/path/to/redis-tester
-cmake --build build --parallel
-ctest --test-dir build --output-on-failure
-```
+`REDIS_CODECRAFTERS_TEST_ISOLATE_NETWORK=ON` is only needed when a host-side
+listener owns port 6379 (for example WSL); omit it on a clean Linux host. A
+plain build shortcut (`cmake -B build -G Ninja`) also works now; to make such a
+build register the CTest stages, export `CODECRAFTERS_TESTER` and, on WSL,
+`REDIS_CODECRAFTERS_TEST_ISOLATE_NETWORK=ON` before configuring.
 
 `CODECRAFTERS_TESTER` can also be supplied through the environment, or a
 `redis-tester` executable in `PATH` is used automatically. If no tester is
@@ -150,13 +156,8 @@ the CodeCrafters platform does, including the working directory used by
 configuration tests.
 
 The tester itself is not vendored. On WSL, a Windows-side listener on port 6379
-can intercept tests. Stop it, or run the suite in a private network namespace:
-
-```sh
-bwrap --unshare-net --bind / / --dev /dev --proc /proc \
-    --chdir "$PWD/build" \
-    ctest --test-dir "$PWD/build" --output-on-failure
-```
+can intercept tests. The `REDIS_CODECRAFTERS_TEST_ISOLATE_NETWORK=ON` option
+above runs each stage in a private network namespace through `bwrap`.
 
 # Design notes
 

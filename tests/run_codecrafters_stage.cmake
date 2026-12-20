@@ -2,7 +2,7 @@
 #
 # Invoked by CTest as:
 #   cmake -DTESTER=... -DSERVER=... -DSLUG=... -DCASES_FILE=... -DWORK_DIR=... \
-#         -P tests/run_codecrafters_stage.cmake
+#         [-DBWRAP=...] -P tests/run_codecrafters_stage.cmake
 
 foreach(_required TESTER SERVER SLUG CASES_FILE WORK_DIR)
     if(NOT DEFINED ${_required} OR "${${_required}}" STREQUAL "")
@@ -43,13 +43,24 @@ string(REPLACE "\"" "\\\"" _redis_title_json "${_redis_title_json}")
 set(_redis_cases_json
     "[{\"slug\":\"${SLUG}\",\"tester_log_prefix\":\"${SLUG}\",\"title\":\"${_redis_title_json}\"}]")
 
+set(_redis_test_command
+    "${CMAKE_COMMAND}" -E env
+    "CODECRAFTERS_REPOSITORY_DIR=${WORK_DIR}"
+    "CODECRAFTERS_TEST_CASES_JSON=${_redis_cases_json}"
+    "CODECRAFTERS_SKIP_ANTI_CHEAT=true"
+    "${TESTER}")
+
+if(DEFINED BWRAP AND NOT BWRAP STREQUAL "")
+    set(_redis_exec_command
+        "${BWRAP}" --unshare-net --bind / / --dev /dev --proc /proc --
+        ${_redis_test_command})
+else()
+    set(_redis_exec_command ${_redis_test_command})
+endif()
+
 message(STATUS "Running CodeCrafters stage ${SLUG}: ${_redis_title}")
 execute_process(
-    COMMAND "${CMAKE_COMMAND}" -E env
-            "CODECRAFTERS_REPOSITORY_DIR=${WORK_DIR}"
-            "CODECRAFTERS_TEST_CASES_JSON=${_redis_cases_json}"
-            "CODECRAFTERS_SKIP_ANTI_CHEAT=true"
-            "${TESTER}"
+    COMMAND ${_redis_exec_command}
     WORKING_DIRECTORY "${WORK_DIR}"
     RESULT_VARIABLE _redis_result)
 

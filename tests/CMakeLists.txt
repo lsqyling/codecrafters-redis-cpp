@@ -40,6 +40,26 @@ if(NOT EXISTS "${CODECRAFTERS_TESTER}")
     return()
 endif()
 
+if(DEFINED ENV{REDIS_CODECRAFTERS_TEST_ISOLATE_NETWORK})
+    set(_redis_isolate_default "$ENV{REDIS_CODECRAFTERS_TEST_ISOLATE_NETWORK}")
+else()
+    set(_redis_isolate_default OFF)
+endif()
+option(REDIS_CODECRAFTERS_TEST_ISOLATE_NETWORK
+    "Run each CodeCrafters stage in a private network namespace (requires bwrap)"
+    ${_redis_isolate_default})
+set(_redis_isolation_arg "")
+if(REDIS_CODECRAFTERS_TEST_ISOLATE_NETWORK)
+    find_program(REDIS_BWRAP_EXECUTABLE NAMES bwrap)
+    if(NOT REDIS_BWRAP_EXECUTABLE)
+        message(FATAL_ERROR "REDIS_CODECRAFTERS_TEST_ISOLATE_NETWORK is ON but "
+                            "bwrap was not found")
+    endif()
+    set(_redis_isolation_arg "-DBWRAP=${REDIS_BWRAP_EXECUTABLE}")
+    message(STATUS "CodeCrafters CTest stages run in a private network namespace "
+                   "via ${REDIS_BWRAP_EXECUTABLE}")
+endif()
+
 set(REDIS_CODECRAFTERS_CASES_FILE
     "${CMAKE_CURRENT_SOURCE_DIR}/codecrafters_cases.json")
 if(NOT EXISTS "${REDIS_CODECRAFTERS_CASES_FILE}")
@@ -67,6 +87,7 @@ foreach(_redis_index RANGE 0 ${_redis_last_index})
                 "-DSLUG=${_redis_slug}"
                 "-DCASES_FILE=${REDIS_CODECRAFTERS_CASES_FILE}"
                 "-DWORK_DIR=${CMAKE_CURRENT_BINARY_DIR}/stages/${_redis_slug}"
+                ${_redis_isolation_arg}
                 -P "${CMAKE_CURRENT_SOURCE_DIR}/run_codecrafters_stage.cmake")
     set_tests_properties("${_redis_ctest_name}" PROPERTIES
         LABELS "codecrafters;${_redis_group}"

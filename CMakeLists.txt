@@ -1,5 +1,45 @@
 cmake_minimum_required(VERSION 3.25)
 
+# Select the vcpkg toolchain before project() so a plain
+# `cmake -B build -G Ninja` (e.g. an editor build shortcut) works without the
+# caller having to pass -DCMAKE_TOOLCHAIN_FILE every time.
+#
+# Priority: an explicit toolchain, VCPKG_ROOT, then local vcpkg checkouts.
+# The last item is a convenience fallback for this WSL workspace; other
+# machines should set VCPKG_ROOT or pass the toolchain explicitly.
+if(NOT CMAKE_TOOLCHAIN_FILE)
+    set(_vcpkg_toolchain_root "")
+    if(DEFINED ENV{VCPKG_ROOT} AND
+       EXISTS "$ENV{VCPKG_ROOT}/scripts/buildsystems/vcpkg.cmake")
+        set(_vcpkg_toolchain_root "$ENV{VCPKG_ROOT}")
+    endif()
+    if(NOT _vcpkg_toolchain_root)
+        foreach(_vcpkg_candidate IN ITEMS
+                "/mnt/d/dev/workspace/vcpkg-work/vcpkg"
+                "/vcpkg"
+                "$ENV{HOME}/vcpkg"
+                "/opt/vcpkg"
+                "/usr/local/vcpkg")
+            if(EXISTS "${_vcpkg_candidate}/scripts/buildsystems/vcpkg.cmake")
+                set(_vcpkg_toolchain_root "${_vcpkg_candidate}")
+                break()
+            endif()
+        endforeach()
+    endif()
+    if(_vcpkg_toolchain_root)
+        set(CMAKE_TOOLCHAIN_FILE
+            "${_vcpkg_toolchain_root}/scripts/buildsystems/vcpkg.cmake"
+            CACHE FILEPATH "vcpkg toolchain file")
+    endif()
+endif()
+
+# Reuse the repository-local dependency tree (the one scripts/build.sh and the
+# CodeCrafters image create) instead of installing a separate copy under build/.
+if(NOT DEFINED VCPKG_INSTALLED_DIR)
+    set(VCPKG_INSTALLED_DIR "${CMAKE_CURRENT_LIST_DIR}/vcpkg_installed"
+        CACHE PATH "vcpkg installed directory")
+endif()
+
 project(redis-starter-cpp LANGUAGES CXX)
 
 include(CTest)
@@ -19,7 +59,13 @@ set(THREADS_PREFER_PTHREAD_FLAG ON)
 find_package(Threads REQUIRED)
 
 # Installed by vcpkg (port `lsqyling-coronet`, overlay in packaging/vcpkg).
-find_package(coronet CONFIG REQUIRED)
+find_package(coronet CONFIG QUIET)
+if(NOT coronet_FOUND)
+    message(FATAL_ERROR
+        "coronet was not found. Run ./scripts/build.sh once to install vcpkg "
+        "dependencies, or configure with "
+        "-DCMAKE_TOOLCHAIN_FILE=<vcpkg>/scripts/buildsystems/vcpkg.cmake.")
+endif()
 
 # ---------------------------------------------------------------------------
 # Redis server
